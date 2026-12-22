@@ -123,6 +123,8 @@ public one unless you use `--allow-public`; other hosts are not checked).
 - Both computers should run the same TwinSetup version.
 - In Markdown and scripts only the home folder is rewritten. A path written as
   `/Users/you/a/b` becomes `C:\Users\you/a/b`, which Windows accepts.
+  The other way round, `C:\Users\you\a\b` becomes `/Users/you\a\b`, which a Mac
+  does not follow, so write paths with `/` in files you share.
 - Project folders (`.claude` inside a project) are not carried. Use git there.
 - A skill containing a link to elsewhere is not followed.
 - Close Claude if a sync says a config file changed while it was working.

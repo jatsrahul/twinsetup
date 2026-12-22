@@ -79,7 +79,9 @@ test('Mac to Windows and back: paths, wrapping, keys, and nothing changes the se
   assert.equal(read(mac.p('.claude', 'CLAUDE.md')), `# Me\nSee ${mac.homeText}\\notes\n`);
   const desktop = json(mac.desktop());
   assert.equal(desktop.theme, 'dark');
-  assert.deepEqual(desktop.mcpServers.github, { args: ['-y', 'gh', '--verbose'], command: 'npx', env: { GITHUB_TOKEN: FAKE.github } });
+  // A Mac that really has this program keeps its own full path to it.
+  const npx = exists('/opt/homebrew/bin/npx') ? '/opt/homebrew/bin/npx' : 'npx';
+  assert.deepEqual(desktop.mcpServers.github, { args: ['-y', 'gh', '--verbose'], command: npx, env: { GITHUB_TOKEN: FAKE.github } });
   assert.equal(json(mac.p('.claude', 'settings.json')).env.MY_API_KEY, FAKE.openai);
   assert.match(json(mac.p('.claude', 'settings.json')).hooks.Stop[0].hooks[0].command, /afplay/);
   assert.match(await mac.ok('sync', '--yes'), /Nothing to copy/);

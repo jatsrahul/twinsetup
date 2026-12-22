@@ -85,9 +85,9 @@ assert.ok(!exists(a.p('.twinsetup')) && !exists(b.p('.twinsetup')), 'the TwinSet
 // macOS and Windows may add their own folders to a new home while programs run.
 const system = ['Library/Caches', 'Library/Preferences', 'Library/LaunchAgents', 'Library/Logs', 'AppData/Local/Microsoft', 'AppData/Roaming/Microsoft', '.cache', '.npm', '.local'];
 const after = { a: snapshot(a.h, /^$/), b: snapshot(b.h, /^$/) };
-const added = (x, y) => Object.keys(without(y, ...system)).filter((k) => !(k in x) && !k.endsWith(path.sep)).map((k) => k.split(path.sep).join('/')).sort();
+const added = (x, y) => Object.keys(without(y, ...system)).filter((k) => !(k in x) && !/[\\/]$/.test(k)).map((k) => k.split(path.sep).join('/')).sort();
 for (const n of ['a', 'b']) {
-  for (const [k, v] of Object.entries(before[n])) if (!k.endsWith(path.sep)) assert.equal(after[n][k], v, `${n}: ${k} changed`);
+  for (const [k, v] of Object.entries(before[n])) if (!/[\\/]$/.test(k)) assert.equal(after[n][k], v, `${n}: ${k} changed`);
 }
 assert.deepEqual(added(before.a, after.a), []);
 const desktopRel = path.relative(b.h, b.desktop).split(path.sep).join('/');
