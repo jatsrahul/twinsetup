@@ -67,10 +67,20 @@
     # 3. The command.
     $shim = "@echo off`r`n`"$Node`" `"$App\cli.mjs`" %*`r`n"
     [IO.File]::WriteAllText((Join-Path $Bin "$Cmd.cmd"), $shim, (New-Object Text.UTF8Encoding $false))
-    $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+    # Read the raw value, so entries such as %USERPROFILE%\... stay as they are.
+    $envKey = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Environment')
+    $userPath = [string]$envKey.GetValue('Path', '', [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
     if (($userPath -split ';') -notcontains $Bin) {
-        [Environment]::SetEnvironmentVariable('Path', (($userPath, $Bin | Where-Object { $_ }) -join ';'), 'User')
+        $kind = [Microsoft.Win32.RegistryValueKind]::ExpandString
+        if ($envKey.GetValueNames() -contains 'Path') { $kind = $envKey.GetValueKind('Path') }
+        $joined = $Bin
+        if ($userPath) { $joined = $userPath.TrimEnd(';') + ';' + $Bin }
+        $envKey.SetValue('Path', $joined, $kind)
+        # Setting and clearing any variable tells open programs that PATH changed.
+        [Environment]::SetEnvironmentVariable('TOOL_PATH_REFRESH', '1', 'User')
+        [Environment]::SetEnvironmentVariable('TOOL_PATH_REFRESH', $null, 'User')
     }
+    $envKey.Close()
     if (($env:Path -split ';') -notcontains $Bin) { $env:Path = "$env:Path;$Bin" }
 
     # 4. Hand over to the app.
